@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +17,7 @@ import com.example.demo.repository.ItemRepository;
 public class ItemController 
 {
 	private final ItemRepository repo;
+	private static final Logger logger = LoggerFactory.getLogger(ItemController.class);
 	
 	public ItemController(ItemRepository repo) 
 	{
@@ -24,6 +27,7 @@ public class ItemController
 	@GetMapping
 	public String listItems(Model model)
 	{
+		logger.info("Fetching all items");
 		model.addAttribute("items", repo.findAll());
 		// items.html page
 		return "items";
@@ -39,6 +43,7 @@ public class ItemController
 	@PostMapping("/add")
 	public String addItem(Item item)
 	{
+		logger.info("Adding item: {}", item.getName());
 		repo.save(item);
 		return "redirect:/items";
 	}
@@ -53,6 +58,8 @@ public class ItemController
 	@PostMapping("/edit/{id}")
 	public String updateItem(@PathVariable Long id, Item updatedItem)
 	{
+		logger.info("Updating item id: {}", id);
+		
 		Item item = repo.findById(id).orElseThrow();
 		item.setName(updatedItem.getName());
 		item.setQuantity(updatedItem.getQuantity());
@@ -61,9 +68,11 @@ public class ItemController
 		return "redirect:/items";
 	}
 	
-	@GetMapping("/delete/{id}")
+	@PostMapping("/delete/{id}")
 	public String deleteItem(@PathVariable Long id)
 	{
+		logger.info("Deleting item id: {}", id);
+		
 		repo.deleteById(id);
 		return "redirect:/items";
 	}
